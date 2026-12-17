@@ -7,10 +7,24 @@ import {
 } from './lib.mjs';
 
 const OUT = path.join(ROOT, 'docs');
+// BASE_PATH lets the same site run under a sub-path (e.g. GitHub Pages project URL /ramon-meble).
+// Production build (no BASE_PATH) is unchanged. Absolute https URLs (canonical, OG, sitemap) are never touched.
+const BASE = (process.env.BASE_PATH || '').replace(/\/+$/, '');
+const withBase = (html) => {
+  if (!BASE) return html;
+  return html
+    .replace(/(\s(?:href|src|poster|action|data-[a-z-]+)=")\/(?!\/)/g, `$1${BASE}/`)
+    .replace(/(\ssrcset=")([^"]*)"/g, (_, a, v) => a + v.replace(/(^|,\s*)\/(?!\/)/g, `$1${BASE}/`) + '"')
+    .replace(/&quot;\/(?!\/)/g, `&quot;${BASE}/`)
+    .replace(/url\(\/(?!\/)/g, `url(${BASE}/`)
+    .replace(/url=\/(?!\/)/g, `url=${BASE}/`)
+    .replace(/location\.replace\('\/(?!\/)/g, `location.replace('${BASE}/`)
+    .replace('<html lang="uk">', `<html lang="uk" data-base="${BASE}">`);
+};
 const write = (rel, html) => {
   const f = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, html);
+  fs.writeFileSync(f, rel.endsWith('.html') ? withBase(html) : html);
 };
 const copyDir = (src, dst) => {
   fs.mkdirSync(dst, { recursive: true });
@@ -678,7 +692,7 @@ function notFound() {
   return page({ title: 'Сторінку не знайдено — Ramon Meble', description: 'Сторінку не знайдено.', path: '/404.html', noindex: true, body: `<section class="not-found"><div class="container" style="display:grid;gap:22px;justify-items:center"><b>404</b><h1 class="h2">Такої сторінки <span class="light">не існує</span></h1><p class="lead">Можливо, її перенесли. Перегляньте колекції або поверніться на головну.</p><div class="flex gap-1 wrap" style="justify-content:center"><a class="btn btn--gold" href="/furniture/">Колекції меблів</a><a class="btn btn--ghost" href="/">На головну</a></div></div></section>` });
 }
 
-const redirect = (to) => `<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Ramon Meble</title><link rel="canonical" href="${SITE.url}${to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace('${to}'+location.search)</script></head><body><a href="${to}">Перейти</a></body></html>`;
+const redirect = (to) => `<!doctype html>\n<html lang="uk"><head><meta charset="utf-8"><title>Ramon Meble</title><link rel="canonical" href="${SITE.url}${to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace('${to}'+location.search)</script></head><body><a href="${to}">Перейти</a></body></html>`;
 
 /* ---------------- write ---------------- */
 add('index.html', home(), '/', '1.0');

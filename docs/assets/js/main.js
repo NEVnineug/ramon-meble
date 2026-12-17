@@ -3,6 +3,7 @@
   'use strict';
   const ENDPOINT = 'https://proud-sun-5a75.ramon-zakaz.workers.dev';
   const CART_KEY = 'ramon_quote_v1';
+  const BASE = document.documentElement.dataset.base || '';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const body = document.body;
@@ -63,7 +64,7 @@
   const hv = $('[data-hero-video]');
   if (hv) {
     const mobile = matchMedia('(max-width: 699px)').matches;
-    if (mobile) hv.poster = '/assets/img/brand/hero-poster-m-720.webp';
+    if (mobile) hv.poster = BASE + '/assets/img/brand/hero-poster-m-720.webp';
     const saveData = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
     if (!reduced && !saveData) {
       const start = () => {
@@ -169,7 +170,7 @@
     const list = $('[data-cart-list]', drawer);
     const hint = $('[data-cart-hint]', drawer);
     if (!cart.length) {
-      list.innerHTML = `<div class="cart-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg><b style="color:var(--text)">Прорахунок поки порожній</b><p class="small">Додайте вироби кнопкою «+» — або просто залиште контакти нижче, і менеджер допоможе з вибором.</p><a class="btn btn--ghost btn--sm" href="/furniture/">Переглянути колекції</a></div>`;
+      list.innerHTML = `<div class="cart-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg><b style="color:var(--text)">Прорахунок поки порожній</b><p class="small">Додайте вироби кнопкою «+» — або просто залиште контакти нижче, і менеджер допоможе з вибором.</p><a class="btn btn--ghost btn--sm" href="${BASE}/furniture/">Переглянути колекції</a></div>`;
       hint.hidden = true;
     } else {
       list.innerHTML = cart.map((i, idx) => `<div class="cart-item">

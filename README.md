@@ -12,6 +12,12 @@ npm run dev     # build + serve
 
 Потрібен лише Node.js 18+.
 
+Щоб сайт працював не з кореня домену, а з підпапки, задайте `BASE_PATH`, наприклад `BASE_PATH=/ramon-meble npm run build`. Без цієї змінної збірка розрахована на корінь домену (ramon-meble.com.ua).
+
+### GitHub Pages
+
+Workflow `.github/workflows/static.yml` запускається на кожен push у гілку. Він сам перезбирає сайт під адресу Pages (`https://nevnineug.github.io/ramon-meble/`) і публікує тільки папку `docs/`. Закомічена папка `docs/` при цьому лишається версією для кореня домену.
+
 ## Структура
 
 | Шлях | Що там |
